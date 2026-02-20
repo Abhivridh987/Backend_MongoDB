@@ -1,0 +1,162 @@
+// Create 'students' collection
+db.createCollection("students")
+
+
+
+
+
+
+// Insert multiple students
+db.students.insertMany([
+  { name: "Abhivridh", education: "Btech", place: "Kollam", age: 19 },
+  { name: "Ardra Angel", education: "Plus Two", place: "Kollam", age: 17 },
+  { name: "Praveen J", education: "Btech", place: "TVM", age: 20 },
+  { name: "Sachin Suresh", education: "Btech", place: "Ernakulam", age: 20 },
+  { name: "Neethu N S", education: "Btech", place: "TVM", age: 19 },
+  { name: "Devaj Krishna", education: "Btech", place: "Kozhikode", age: 20 },
+  { name: "Muhammed Arshad", education: "Btech", place: "Malappuram", age: 20 }
+])
+
+
+
+
+
+
+// Retrieve all documents
+db.students.find()
+
+// Sort by age, then name (ascending)
+db.students.find().sort({ age: 1, name: 1 })
+
+// Filter: place is TVM; only show name
+db.students.find({ place: "TVM" }, { name: true, _id: false })
+
+// Filter: age = 20; only show name
+db.students.find({ age: 20 }, { name: true, _id: false })
+
+// Filter: age = 17; only show name
+db.students.find({ age: 17 }, { name: true, _id: false })
+
+// Incorrect syntax corrected: age > 17
+db.students.find({ age: { $gt: 17 } }, { name: true, _id: false })
+
+// Find where place is "Kollam" or "TVM"
+db.students.find({ place: { $in: ["Kollam", "TVM"] } })
+
+//Find where place is not in "Kollam" or "TVM"
+db.students.find({place:{$nin : ["Kollam","TVM"]}},{name:true})
+
+// Find where name ≠ "Abhivridh"
+db.students.find({ name: { $ne: "Abhivridh" } })
+
+// Sort by age then GPA (no GPA field present, but example)
+db.students.find().sort({ age: 1, gpa: 1 })
+
+// Greater than or equal to
+db.students.find({ age: { $gte: 18 } })
+
+// Final sorting by admin descending, then name ascending
+db.students.find().sort({ admin: -1, name: 1 })
+
+// Show only name and admin, sorted by admin then name
+db.students.find({}, { name: true, admin: true }).sort({ admin: -1, name: 1 })
+
+// Find students whose age < 20 and place is not "TVM"
+db.students.find({ $and: [{ age: { $lt: 20 } }, { place: { $ne: "TVM" } }] })
+
+// Find student by exact name match
+db.students.find({ name: "Muhammed Arshad" })
+
+// Find all students
+db.students.find()
+
+// Find student by ObjectId (faster because _id is indexed)
+db.students.find({ _id: ObjectId('68615a6b089dfb690f748a6a') })
+
+
+
+
+
+
+
+
+
+
+// Set fullTime true to one student (first match)
+db.students.updateOne({}, { $set: { fullTime: true } })
+
+// Unset fullTime using _id
+db.students.update(
+  { _id: ObjectId('6860faf5089dfb690f748a5f') },
+  { $unset: { fullTime: "" } }
+)
+
+// Set fullTime true for all
+db.students.updateMany({}, { $set: { fullTime: true } })
+
+// Set admin true for all
+db.students.updateMany({}, { $set: { admin: true } })
+
+// Set admin false for all except Abhivridh
+db.students.updateMany({ name: { $ne: "Abhivridh" } }, { $set: { admin: false } })
+
+// Unset admin field (clean up)
+db.students.updateMany({ name: { $ne: "Abhivridh" } }, { $unset: { admin: true } })
+
+// Again set admin false to everyone except Abhivridh
+db.students.updateMany({ name: { $ne: "Abhivridh" } }, { $set: { admin: false } })
+
+// Unset fullTime from the one with age 17
+db.students.updateOne({ age: 17 }, { $unset: { fullTime: false } })
+
+
+
+
+
+
+// Delete one document by name
+db.students.deleteOne({ name: "Neethu N S" })
+
+// Delete all students with age ≥ 20
+db.students.deleteMany({ age: { $gte: 20 } })
+
+
+
+
+// Check how MongoDB executes a query
+
+db.students.find({ name: "Muhammed Arshad" }).explain("executionStats")
+db.students.find({ name: "Devaj Krishna" }).explain("executionStats")
+db.students.find({ name: "Abhivridh" }).explain("executionStats")
+db.students.find({ _id: ObjectId('68615a6b089dfb690f748a6a') }).explain()
+db.students.find({ _id: ObjectId('68615a6b089dfb690f748a6a') }).explain("executionStats")
+
+
+
+
+
+
+// Create index on 'name' field for faster search
+db.students.createIndex({ name: 1 })
+
+// List all indexes on the 'students' collection
+db.students.getIndexes()
+
+// Drop specific index
+db.students.dropIndex("name_1")
+
+// Attempt to drop again (this failed as expected)
+db.students.dropIndex("name_1")  // Error: index not found
+
+
+
+
+
+// View all collections in current DB
+show collections
+
+// Create a capped collection named 'courses'
+db.createCollection("courses", { capped: true, size: 10000000, max: 100 })
+
+// Drop 'courses' collection
+db.courses.drop()
